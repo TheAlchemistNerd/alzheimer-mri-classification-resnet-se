@@ -100,6 +100,17 @@ desktop.ini
 *.snm
 *.toc
 *.synctex.gz
+*.idx
+*.ind
+*.ilg
+*.lof
+*.lot
+*.maf
+*.mtc
+*.mtc0
+*.pyg
+*.vrb
+*.xdv
 
 # R
 .Rhistory
@@ -110,5 +121,11 @@ desktop.ini
 *.tmp
 ~*
 
-# Dataset 
+# Dataset
 Alzheimer_Dataset/
+
+# Word documents
+*.docx
+
+# Specific markdown files
+document_editing.md
