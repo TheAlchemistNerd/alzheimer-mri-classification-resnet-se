@@ -1,0 +1,101 @@
+---
+title: "Untitled"
+author: "Lorna Maritim"
+date: "2025-12-10"
+output: word_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+---
+title: "Theoretical Framework"
+output: pdf_document
+---
+
+# Theoretical Framework
+
+## Core Principles of Convolutional Neural Networks
+
+Convolutional neural networks (CNNs) are the backbone of the current state of medical image analysis, because they allow the hierarchical feature extraction with the help of specialised layers that mimic biological vision systems. The convolution operation performs computations using learnable kernels on input feature maps to generate outputs by the formulation of:
+
+\[
+(f * g)(i,j) = \sum_m \sum_n f(m,n) \cdot g(i-m, j-n)
+\]
+
+where \(f\) is the input and \(g\) the kernel \cite{lecun2015}. These kernels recognize the features like edges and textures in the initial layers and then combine them into complex features like anatomical shapes in the deeper layers, which is critical in recognizing subtle atrophy in Alzheimer's MRI scans \cite{khan2020}. This parameter-sharing mechanism decreases the computational complexity drastically compared to the fully-connected networks, making CNNs very efficient for high-dimension imaging data, while being able to provide translation invariance, very important for the variable brain scan alignments.
+
+## Activation Functions
+
+Non-linear activation functions introduce the non-linearity required for CNNs to model complex decision boundaries. The Rectified Linear Unit (ReLU), which is defined as \(f(x) = \max(0,x)\), helps to boost the speed of convergence and also to introduce sparsity by inactivating negative inputs, thereby reducing vanishing gradient problems that were common with the earlier sigmoid functions \cite{krizhevsky2012}. For multi-class problems such as four stage AD progression, logits are normalised to probabilities using softmax function:
+
+\[
+\sigma(z)_i = \frac{e^{z_i}}{\sum_{j=1}^K e^{z_j}}
+\]
+
+This probabilistic interpretation facilitates confident class assignments while enabling cross-entropy loss computation \cite{goodfellow2016}. In medical contexts, ReLU's sparsity helps focus on discriminative pathological features, whereas softmax ensures calibrated outputs suitable for clinical probability thresholds.
+
+## Pooling Layers
+
+Pooling layers combine local features in order to get dimensionality reduction and translation invariance. Max pooling takes the strongest activation in a receptive field and retains salient edges and textures while being highly aggressive in downsampling, whereas global average pooling (GAP) calculates channel wise means, directly giving class confidence maps and greatly mitigating the risk of overfitting in smaller sized medical datasets \cite{lin2014}. The substitution of fully connected layers with direct averaging in GAP has been especially useful in the classification of Alzheimer's disease, with a limited number of samples requiring strong regularisation \cite{zhou2016}. By the fact of not using learnable parameters to summarise spatial information, GAP enables better generalisation and aids end-to-end interpretability.
+
+## Regularization Techniques
+
+Overfitting in deep architectures that are trained on finite medical cohorts can be prevented through regularization. Dropout randomly deactivates neurons during training, which is equivalent to training exponential ensembles \cite{srivastava2014}, and L2 regularisation penalises large weights via weight decay. Batch normalisation is used in training to normalise layer input across mini-batches to stabilise training and thus learn with much higher learning rates \cite{ioffe2015}. These techniques are invaluable when adapting the large ImageNet pretrained models to MRI data in which domain shift and a lack of labels lead to a severe overfitting \cite{yosinski2014}.
+
+## CNN Architectures for Medical Imaging
+
+### From LeNet to ResNet
+
+CNN depth has changed radically since LeNet's 5 layers to ResNet's hundreds using residual connections which prevent vanishing gradients. ResNet presents the idea to introduce shortcut connections to provide identity mappings: \(y = F(x) + x\), where networks can learn residual functions and train successfully beyond 100 layers \cite{he2016}. This architectural leap has solved the issue of the degradation of very deep plain networks and has achieved state-of-the-art performance on ImageNet while transferring well to the medical domain where deep learning representations can grasp subtle patterns of pathologies that are invisible to shallow representations \cite{he2016}.
+
+### Transfer Learning Paradigm
+
+Transfer Learning uses ImageNet pre-trained weights for initialisations in medical problems and it dramatically reduces the need for labelled data. Fine-tuning unfreezes the later layers for adapting high-level features to the patterns of the domain (i.e. hippocampus atrophy), whereas in freezing early layers the generic edge/texture detectors are kept intact \cite{yosinski2014}. Empirical evidence shows that fine-tuning outperforms training from scratch by between 10–20% in accuracy for small to medium-sized medical datasets with progressive unfreezing strategies producing the best trade-offs between generalisation and specificity \cite{morid2021}.
+
+### Attention Mechanisms
+
+Attention mechanisms adjust the dynamic importance of the features. Squeeze-and-Excitation (SE) blocks are channel-wise recalibration using global average pooling and a minor gating network, enhancing discriminative channels with negligible number of parameters \cite{hu2018}. The Convolutional Block Attention Module (CBAM) is a further extension to this which applies channel attention and spatial attention sequentially, allowing the model to pay attention to both “what” and “where” in feature maps \cite{woo2018}. In Alzheimer's MRI analysis, these mechanisms cause the focus to be on the medial temporal regions and help concentrate much better on early atrophy than vanilla CNNs.
+
+## Handling Class Imbalance in Deep Learning
+
+### Loss Functions
+
+Standard categorical cross-entropy, all misclassifications are equally important:
+
+\[
+L = - \sum_{c=1}^C y_c \log(\hat{y}_c)
+\]
+
+which means that the models get biased towards the classes with greater numbers in the imbalanced datasets. Weighted cross-entropy gives more punishment to errors in minority classes:
+
+\[
+L_w = - \sum_{c=1}^C w_c y_c \log(\hat{y}_c), \quad w_c = \frac{1}{\text{frequency}_c}
+\]
+
+Focal loss further optimizes this by giving examples that are well-classified less importance:
+
+\[
+FL(p_t) = -\alpha_t(1 - p_t)^{\gamma} \log(p_t)
+\]
+
+with \(\gamma > 0\) training focused on hard, usually minority, samples \cite{lin2017focal}. In the study on Alzheimer's progression modelling, focal loss has shown better minority class recall with no loss of overall accuracy.
+
+### Sampling Strategies
+
+Sampling rebalances the distribution of training data. The method of oversampling creates copies of the minority examples or produce synthetic instances using SMOTE while the method of undersampling reduces the majority samples; often, the method of hybrid approach \cite{chawla2002} is the most effective. Class balanced batch sampling with WeightedRandomSampler ensures that each batch will have the same number of minority examples. Two-stage training: the pretraining on a balanced subset and the fine-tuning on the full subset; combines the benefits of both paradigms and has gained the state-of-the-art in severely imbalanced medical cohorts (Kang et al., 2019).
+
+## Interpretability in CNNs
+
+Gradient-weighted Class Activation Mapping (Grad-CAM) generates localisation heatmaps without making any architectural changes. For target class \(c\), weights for the importance of the neurons are calculated as:
+
+\[
+\alpha_c^k = \frac{1}{Z} \sum_i \sum_j \frac{\partial y^c}{\partial A_{ij}^k}
+\]
+
+followed by weighted combination and ReLU:
+
+\[
+L_{Grad-CAM}^c = \text{ReLU} \left( \sum_k \alpha_c^k A^k \right)
+\]
