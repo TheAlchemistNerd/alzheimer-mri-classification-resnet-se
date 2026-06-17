@@ -127,5 +127,6 @@ Alzheimer_Dataset/
 # Word documents
 *.docx
 
-# Specific markdown files
+# Specific markdown and text files
 document_editing.md
+"Document editing.txt"
